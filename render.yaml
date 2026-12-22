@@ -1,0 +1,40 @@
+services:
+  - type: worker
+    name: tohpical-telegram-bot
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: CHANNEL_USERNAME
+        value: worksafer
+      - key: PRIME_ADMIN_IDS
+        value: "8519948652,8421166266,8358390340"
+      - key: POWERED_BY
+        value: "@vergenetworks"
+      - key: MIDDLEMAN_URL
+        value: "https://t.me/middlemonsters"
+      - key: MIDDLEMAN_TEXT
+        value: "Always Use Trusted Middleman"
+      - key: TG_API_ID
+        sync: false
+      - key: TG_API_HASH
+        sync: false
+      - key: TG_SESSION
+        sync: false
+      - key: BACKUP_CHANNEL_ID
+        sync: false
+      - key: BACKUP_INTERVAL_MINUTES
+        value: "30"
+      - key: BACKUP_FILENAME
+        value: "scam_bot.db"
+      - key: BACKUP_REQUIRED
+        value: "true"
+      - key: DB_PATH
+        value: /var/data/scam_bot.db
+    disk:
+      name: tohpical-data
+      mountPath: /var/data
+      sizeGB: 1
