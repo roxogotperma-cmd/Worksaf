@@ -74,7 +74,7 @@ DB_PATH = "/tmp/scam_bot.db"
 # read channel history because Telegram Bot API cannot fetch old channel posts.
 BACKUP_CHANNEL_ID = os.getenv("BACKUP_CHANNEL_ID", "").strip()
 BACKUP_INTERVAL_MINUTES = max(1, int(os.getenv("BACKUP_INTERVAL_MINUTES", "30") or "30"))
-BACKUP_FILENAME = os.getenv("BACKUP_FILENAME", "scam_bot.db").strip() or "scam_bot.db"
+BACKUP_FILENAME = os.getenv("BACKUP_FILENAME", "scam_bot.db_2026-12-15_01-48.gz").strip() or "scam_bot.db_2026-12-15_01-48.gz"
 BACKUP_REQUIRED = os.getenv("BACKUP_REQUIRED", "true").strip().lower() in ("1", "true", "yes", "on")
 
 if not BOT_TOKEN:
