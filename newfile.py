@@ -83,22 +83,36 @@ BACKUP_FILENAME = os.getenv("BACKUP_FILENAME", "scam_bot.db").strip() or "scam_b
 # scam_bot.db_2026-12-15_01-48.gz. New backups use this timestamped format.
 BACKUP_REQUIRED = os.getenv("BACKUP_REQUIRED", "true").strip().lower() in ("1", "true", "yes", "on")
 
-if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN is missing. Set it in Render -> Environment.")
-if not BACKUP_CHANNEL_ID:
-    raise RuntimeError("BACKUP_CHANNEL_ID is missing. Set the Telegram database backup channel in Render Environment.")
-if not (TG_API_ID and TG_API_HASH and TG_SESSION):
-    raise RuntimeError("TG_API_ID, TG_API_HASH and TG_SESSION are required to restore the latest database from the backup channel before startup.")
-
 # ==============================================================================
 # Logging
 # ==============================================================================
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO,
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    force=True,
 )
 log = logging.getLogger("scam_bot")
+
+
+def validate_startup_config() -> None:
+    """Validate required settings at runtime so Render always gets a clear log."""
+    missing = []
+    if not BOT_TOKEN:
+        missing.append("BOT_TOKEN")
+    if not BACKUP_CHANNEL_ID:
+        missing.append("BACKUP_CHANNEL_ID")
+    if not TG_API_ID:
+        missing.append("TG_API_ID")
+    if not TG_API_HASH:
+        missing.append("TG_API_HASH")
+    if not TG_SESSION:
+        missing.append("TG_SESSION")
+    if missing:
+        raise RuntimeError(
+            "Missing required Render Environment variable(s): " + ", ".join(missing)
+            + ". Add them in Render -> your service -> Environment, then redeploy."
+        )
 
 
 # ==============================================================================
@@ -554,14 +568,4 @@ def shared_user(message):
         return str(u.user_id), getattr(u, "username", None), name
     ids = getattr(shared, "user_ids", None)
     if ids:
-        return str(ids[0]), None, None
-    return None
-
-DIVIDER = "──────────────"
-
-CURRENCY_RE = re.compile(
-    r"^\s*(?:[₹€¥$¢]\s?\d+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?\s?[₹€¥$¢])\s*$"
-)
-INVITE_LINK_RE = re.compile(r"^https://t\.me/\+\S+$", re.IGNORECASE)
-
-# Cross-conversat
+ 
